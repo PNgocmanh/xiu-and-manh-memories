@@ -7,7 +7,7 @@
 <title>Đà Lạt của Quyên &amp; Mạnh 🌲</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Đà Lạt - thông, sương và dã quỳ */
@@ -74,6 +74,38 @@
   .hl-ring .ph,.hl-ring img{width:100%;height:100%;object-fit:cover;font-size:22px;}
   .hl-ring .ph span{display:none;}
   .hl b{display:block;margin-top:7px;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;}
+
+  /* ---------- POSTER CUỘN PHIM ---------- */
+  .poster-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .poster{position:relative;width:100%;max-width:520px;container-type:inline-size;overflow:hidden;border-radius:6px;
+    padding:22cqw 0 0;background:linear-gradient(180deg,#d6d4d9 0%,#ecebee 12%,#f5f4f6 38%,#f3f2f4 80%,#e9e8eb 100%);
+    box-shadow:0 18px 40px rgba(31,59,56,.18);}
+  .speck{position:absolute;border-radius:50%;background:#2b2b30;pointer-events:none;}
+  .strip{position:relative;margin-left:calc(var(--x)*1cqw);width:calc(var(--w)*1cqw);background:var(--base);
+    transform:rotate(var(--rot,0deg));filter:drop-shadow(0 .6cqw .8cqw rgba(0,0,0,.16));}
+  .strip + .strip{margin-top:4.6cqw;}
+  .strip.dark{--base:#141414;--hole:#f1f0f2;}
+  .strip.light{--base:#d9d6d2;--hole:#f8f7f7;}
+  .strip.torn{clip-path:polygon(0 0,96.5% 0,100% 28%,98.6% 100%,0 100%);}
+  .holes{height:2.8cqw;background:repeating-linear-gradient(90deg,transparent 0 1.1cqw,var(--hole) 1.1cqw 2.5cqw) center/100% 1.3cqw no-repeat;}
+  .frames{display:flex;gap:.9cqw;padding:0 .9cqw;}
+  .frame{position:relative;flex:1;aspect-ratio:3/2;overflow:hidden;padding:0;border:none;background:#000;}
+  .frame > *{width:100%;height:100%;object-fit:cover;}
+  .frame .ph{aspect-ratio:auto;font-size:3cqw;}
+  .frame .ph span{font-size:1.5cqw;}
+  .frame.blank{background:#ebe8e5;cursor:default;}
+  .strip.warm .frame > *{filter:sepia(.3) saturate(.85) contrast(1.05);}
+  .marks{position:absolute;left:0;right:0;top:.5cqw;display:flex;justify-content:space-around;pointer-events:none;}
+  .marks span{padding:0 .8cqw;background:var(--base);font:700 1.3cqw/1.4 monospace;color:#d6b46b;}
+  .strip-title{position:absolute;left:3cqw;top:50%;z-index:2;transform:translateY(-55%) rotate(-6deg);pointer-events:none;
+    font-family:'Sedgwick Ave Display',cursive;font-size:6.4cqw;line-height:1;color:#18181d;white-space:nowrap;}
+  .doodle{position:absolute;left:100%;bottom:-.5cqw;margin-left:2.5cqw;width:6.5cqw;color:#3d55a6;transform:rotate(-8deg);pointer-events:none;}
+  .poster-bottom{position:relative;height:18cqw;}
+  .poster-mark{position:absolute;left:9cqw;top:7cqw;display:flex;align-items:center;gap:1.4cqw;color:#3a3a40;}
+  .poster-mark small{font:600 1.5cqw/1.5 'Quicksand',sans-serif;letter-spacing:.08cqw;color:#6a6a72;}
+  .poster-dl{padding:11px 22px;border-radius:24px;border:none;background:var(--pine-3);color:#fff;font-size:14px;font-weight:700;
+    box-shadow:0 8px 20px rgba(31,59,56,.22);}
+  .poster-dl:disabled{opacity:.6;}
 
   /* ---------- BỘ LỌC ---------- */
   .filters{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:12px 0;background:linear-gradient(var(--mist) 70%,rgba(238,243,241,0));}
@@ -193,6 +225,18 @@
   <!-- ================= HIGHLIGHT ================= -->
   <div class="sec-title"><h2>Highlight</h2><small>Chạm để xem</small></div>
   <div class="hl-row" id="hlRow"></div>
+
+  <!-- ================= CUỘN PHIM ================= -->
+  <div class="sec-title"><h2>Cuộn phim</h2><small>Đà Lạt qua ống kính</small></div>
+  <div class="poster-wrap">
+    <div class="poster" id="poster">
+      <div id="strips"></div>
+      <div class="poster-bottom">
+        <div class="poster-mark"><small>ANH CÓ MỘT NGƯỜI,<br>MỘT NGƯỜI BÊN ANH YÊU THỨ ANH LÀM</small></div>
+      </div>
+    </div>
+    <button class="poster-dl" id="posterDl">⬇ Tải poster về máy</button>
+  </div>
 
   <!-- ================= ALBUM ================= -->
   <div class="sec-title"><h2>Album</h2><small id="albumCount"></small></div>
@@ -397,6 +441,89 @@ const hlButtons = TRIP.highlights.map((h,gi)=>{
   return b;
 });
 
+/* ---------- POSTER CUỘN PHIM ---------- */
+(function(){
+  // [lệch trái, độ rộng (% poster), kiểu phim, số khung, khung trống, độ nghiêng, ảnh riêng của dải]
+  const STRIPS = [
+    {x:15, w:74, cls:'dark warm torn', n:4, rot:-.4,
+      photos:['images/poster-1-1.jpg','images/poster-1-2.jpg','images/poster-1-3.jpg','images/poster-1-4.jpg']},
+    {x:4,  w:92, cls:'light warm', n:6, blank:[0], rot:.3,
+      photos:['images/poster-2-1.jpg','images/poster-2-2.jpg','images/poster-2-3.jpg','images/poster-2-4.jpg','images/poster-2-5.jpg']},
+    {x:20, w:58, cls:'dark warm', n:3, marks:true, doodle:true,
+      photos:['images/poster-3-1.jpg','images/poster-3-2.jpg','images/poster-3-3.jpg']},
+    {x:6,  w:88, cls:'light warm', n:6, blank:[0,1,2,3], title:true, rot:-.2,
+      photos:['images/poster-4-1.jpg','images/poster-4-2.jpg']},
+    {x:9,  w:83, cls:'dark warm', n:5, rot:.4,
+      photos:['images/poster-5-1.jpg','images/poster-5-2.jpg','images/poster-5-3.jpg','images/poster-5-4.jpg','images/poster-5-5.jpg']},
+  ];
+  // dải không có ảnh riêng thì lấy ảnh theo ngày trước, rồi tới ảnh highlight
+  const pool = TRIP.days.flatMap(d => d.items).concat(TRIP.highlights.flatMap(h => h.items));
+  const items = [];
+  let used = 0;
+  const stripsEl = document.getElementById('strips');
+  STRIPS.forEach(s=>{
+    const strip = document.createElement('div');
+    strip.className = 'strip ' + s.cls;
+    strip.style.cssText = `--x:${s.x};--w:${s.w};--rot:${s.rot||0}deg`;
+    const frames = document.createElement('div');
+    frames.className = 'frames';
+    let own = 0;
+    for(let k=0;k<s.n;k++){
+      if(s.blank && s.blank.includes(k)){
+        frames.insertAdjacentHTML('beforeend', '<div class="frame blank"></div>');
+        continue;
+      }
+      const it = s.photos && s.photos[own] ? {type:'image', src:s.photos[own++]} : pool[used++ % pool.length], at = items.length;
+      items.push(it);
+      const f = document.createElement('button');
+      f.className = 'frame';
+      f.appendChild(thumbEl(it));
+      f.addEventListener('click', ()=>Lightbox.open(items, at));
+      frames.appendChild(f);
+    }
+    strip.innerHTML = '<div class="holes"></div>';
+    strip.appendChild(frames);
+    strip.insertAdjacentHTML('beforeend', '<div class="holes"></div>');
+    if(s.marks) strip.insertAdjacentHTML('beforeend', '<div class="marks"><span>DL-12</span><span>4</span><span>DL-12</span><span>5</span></div>');
+    if(s.title) strip.insertAdjacentHTML('beforeend', '<div class="strip-title">Chờ anh chút thôi ...</div>');
+    if(s.doodle) strip.insertAdjacentHTML('beforeend', `<div class="doodle"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 33 C12 26 3 19 4 11 C5 4 14 2 19 9 C22 2 33 2 36 9 C39 18 28 26 21 32 M19 9 C19.6 8 20.4 7.6 21 8"/></svg></div>`);
+    stripsEl.appendChild(strip);
+  });
+
+  // vài hạt bụi trên giấy
+  const poster = document.getElementById('poster');
+  let seed = 5;
+  const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+  for(let k=0;k<14;k++){
+    const d = document.createElement('i');
+    d.className = 'speck';
+    const size = .25 + rnd()*.5;
+    d.style.cssText = `left:${rnd()*100}%;top:${rnd()*100}%;width:${size}cqw;height:${size}cqw;opacity:${.25+rnd()*.5}`;
+    poster.appendChild(d);
+  }
+
+  // tải poster về dạng PNG
+  const dl = document.getElementById('posterDl');
+  dl.addEventListener('click', async ()=>{
+    dl.disabled = true; dl.textContent = 'Đang tạo ảnh…';
+    try{
+      if(!window.htmlToImage) await new Promise((ok,fail)=>{
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+        sc.onload = ok; sc.onerror = fail;
+        document.head.appendChild(sc);
+      });
+      const url = await htmlToImage.toPng(poster, {pixelRatio:3, backgroundColor:'#f3f2f4'});
+      const a = document.createElement('a');
+      a.href = url; a.download = 'da-lat-12-2026.png'; a.click();
+    }catch(err){
+      alert('Chưa tạo được ảnh, em thử lại nhé!');
+    }
+    dl.disabled = false; dl.textContent = '⬇ Tải poster về máy';
+  });
+})();
+
 /* ---------- STORY VIEWER ---------- */
 const Story = (function(){
   const el = document.getElementById('story'), stage = document.getElementById('stStage');
@@ -555,7 +682,7 @@ const Lightbox = (function(){
     document.getElementById('lbCount').textContent = `${k+1} / ${list.length}`;
     document.getElementById('lbCap').textContent = it.caption || '';
     document.getElementById('lbMeta').textContent =
-      [`Ngày ${it.day.day}`, it.place].filter(Boolean).join(' · ');
+      [it.day && `Ngày ${it.day.day}`, it.place].filter(Boolean).join(' · ');
     track.querySelectorAll('video').forEach((v,vi)=>{
       if(v.closest('.lb-slide') === track.children[k]) v.play().catch(()=>{});
       else v.pause();
