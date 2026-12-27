@@ -395,18 +395,6 @@
   .counter-row span{font-size:12px;opacity:.75;}
   .counter-since{font-size:12.5px;opacity:.7;}
   .t6 .letter{margin-bottom:22px;}
-  .promises{max-width:560px;margin:0 auto;}
-  .promises h3{font-family:'Playfair Display',serif;font-size:22px;text-align:center;margin-bottom:6px;}
-  .promises .game-tip{font-weight:500;opacity:.8;margin-bottom:6px;}
-  .promises ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:12px;}
-  .promise{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 16px;
-    border-radius:16px;border:1px dashed rgba(255,210,122,.45);background:rgba(255,255,255,.04);color:var(--ink);font-size:14.5px;
-    font-weight:500;transition:border-color .3s,background .3s;}
-  .stamp{font-style:normal;font-family:'Dancing Script',cursive;font-weight:700;font-size:19px;color:var(--accent);flex-shrink:0;
-    border:2px solid var(--accent);border-radius:10px;padding:0 8px;white-space:nowrap;opacity:0;transform:rotate(-12deg) scale(2.2);
-    transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.5,.4,1);}
-  .promise.on{border-style:solid;border-color:rgba(255,210,122,.6);background:rgba(255,210,122,.08);}
-  .promise.on .stamp{opacity:1;transform:rotate(-12deg) scale(1);}
 
   /* ---------- MÀN KẾT: CÂY KẾT QUẢ ---------- */
   .tree-box{position:relative;width:min(560px,100%);aspect-ratio:1/1.02;margin:0 auto;}
@@ -639,15 +627,18 @@ const CONTENT={
       photos:[{img:'images/ch4-1.jpg',cap:'Hihi <3'},{img:'images/ch4-2.jpg',cap:'Em xinh'},{img:'images/ch4-3.jpg',cap:'Của nhau rồi'}],
     },
     { // 5
-      title:'Đồng hành', time:'Chạng vạng', icon:'🌆', date:'02.2026 — 01.2027',
+      title:'Đồng hành', time:'Chạng vạng', icon:'🌆', date:'01.2026 — 12.2026',
       story:'Rồi những ngày cùng nhau bắt đầu. Mười hai tháng và hàng vạn khoảnh khắc anh muốn giữ mãi.',
       music:{src:'music/5-dong-hanh.mp3', name:'Bài hát chương 5'},
       hint:'Trái tim nhỏ đang trốn trong từng tấm ảnh, nhìn kỹ nha 🔍',
       stats:[{n:'12',t:'tháng'},{n:'52',t:'tuần'},{n:'365',t:'ngày'},{n:'∞',t:'nụ cười'}],   // chạm ∞ mở một lời nhắn ẩn
-      goldHeart:{month:7,x:72,y:58},   // trái tim vàng thứ 13 (lời nhắn ẩn): tháng thứ mấy (tính từ 0) và vị trí trên ảnh (%)
+      goldHeart:{month:8,x:72,y:58},   // trái tim vàng thứ 13 (lời nhắn ẩn): tháng thứ mấy (tính từ 0) và vị trí trên ảnh (%)
       // mỗi tháng: ảnh đầu tiên làm ảnh bìa, chạm vào ảnh sẽ mở modal lướt ảnh ('' = ảnh mẫu)
       // muốn có tiêu đề/đoạn chữ riêng cho tháng nào thì thêm title:'…', text:'…'
       months:[
+        {m:'Tháng 1 · 2026', photos:['images/ch5-thang-01-1.jpg','images/ch5-thang-01-2.jpg','images/ch5-thang-01-3.jpg','images/ch5-thang-01-4.jpg',
+            'images/ch5-thang-01-5.jpg','images/ch5-thang-01-6.jpg','images/ch5-thang-01-7.jpg','images/ch5-thang-01-8.jpg',
+            'images/ch5-thang-01-9.jpg','images/ch5-thang-01-10.jpg']},
         {m:'Tháng 2 · 2026', photos:['images/ch5-thang-02-1.jpg','images/ch5-thang-02-2.jpg','images/ch5-thang-02-3.jpg','images/ch5-thang-02-4.jpg',
             'images/ch5-thang-02-5.jpg','images/ch5-thang-02-6.jpg','images/ch5-thang-02-7.jpg','images/ch5-thang-02-8.jpg',
             'images/ch5-thang-02-9.jpg','images/ch5-thang-02-10.jpg','images/ch5-thang-02-11.jpg','images/ch5-thang-02-12.jpg',
@@ -691,26 +682,27 @@ const CONTENT={
             'images/ch5-thang-11-5.jpg','images/ch5-thang-11-6.jpg','images/ch5-thang-11-7.jpg','images/ch5-thang-11-8.jpg',
             'images/ch5-thang-11-9.jpg','images/ch5-thang-11-10.jpg','images/ch5-thang-11-11.jpg','images/ch5-thang-11-12.jpg',
             'images/ch5-thang-11-13.jpg','images/ch5-thang-11-14.jpg','images/ch5-thang-11-15.jpg']},
-        {m:'Tháng 12 · 2026', photos:['','','','']},
-        {m:'Tháng 1 · 2027', photos:['','','']},
+        {m:'Tháng 12 · 2026', photos:['images/ch5-thang-12-1.jpg','images/ch5-thang-12-2.jpg','images/ch5-thang-12-3.jpg','images/ch5-thang-12-4.jpg',
+            'images/ch5-thang-12-5.jpg','images/ch5-thang-12-6.jpg','images/ch5-thang-12-7.jpg','images/ch5-thang-12-8.jpg',
+            'images/ch5-thang-12-9.jpg','images/ch5-thang-12-10.jpg','images/ch5-thang-12-11.jpg','images/ch5-thang-12-12.jpg']},
       ],
     },
     { // 6
       title:'Hiện tại', time:'Đêm sao', icon:'🌙', date:'31.01.2027',
-      story:'Và hôm nay, sau 365 ngày, cái cây nhỏ ngày nào đã lớn thật rồi. Cảm ơn em vì đã ở đây, cùng anh.',
+      story:'Sau một năm, cái cây nhỏ ngày nào đã lớn thật rồi. Cảm ơn em vì đã ở đây, cùng anh.',
       music:{src:'music/6-hien-tai.mp3', name:'Bài hát chương 6'},
-      hint:'Chạm vào từng lời hứa để đóng dấu nhé ✍️',
+      hint:'Đọc hết lá thư anh viết cho em nhé 💌',
       letter:{
-        to:'Gửi em, sau một năm,',
+        to:'Gửi em bé của anh,',
         body:[
-          'Một năm trôi qua nhanh như một ngày, từ lúc bình minh cho đến khi trời đầy sao.',
-          'Cảm ơn em vì đã kiên nhẫn với anh, đã cười với những câu đùa nhạt của anh, và đã chọn ở lại cả những hôm anh chưa đủ tốt.',
-          'Năm thứ hai, anh mong mình sẽ đi thêm thật nhiều nơi, chụp thêm thật nhiều ảnh, và thương nhau nhiều hơn cả năm nay.',
+          'Một năm trôi qua nhanh như một ngày, từ lúc bình minh cho đến khi trời đầy sao. Và ngày ấy đẹp, vì lúc nào cũng có em.',
+          'Năm qua không phải lúc nào cũng dễ. Cảm ơn em vì đã ở bên anh, đã cười với những câu đùa nhạt của anh, và đã cùng anh sẻ chia cả chuyện vui lẫn chuyện buồn. Em là món quà lớn nhất ông trời gửi đến anh trong năm rồi. Còn gì tuyệt hơn khi món quà ấy là một em bé vừa đáng yêu, xinh đẹp, giỏi giang, lại vừa yêu anh nữa chứ ^^',
+          'Thời gian tới có thể sẽ vất vả hơn. Anh không dám hứa mọi chuyện sẽ suôn sẻ, nhưng anh hứa em sẽ không phải đi qua nó một mình. Hôm nào em mệt, mình đi chậm lại. Hôm nào anh yếu lòng, cho anh dựa vào em một chút nhé. Chỉ cần còn nắm tay nhau, chậm mấy mình cũng sẽ tới.',
+          'Năm thứ hai, anh mong mình cùng nhau lớn lên, đi thêm thật nhiều nơi, chụp thêm thật nhiều ảnh, và thương nhau nhiều hơn cả năm vừa qua. Anh cũng mong ở bên anh, em luôn thấy thoải mái để là chính mình. Nhớ thì cứ nói nhớ, thương thì cứ ôm anh một cái, đừng ngại em nhé. Vì điều nhỏ xíu nào từ em cũng đủ làm anh vui cả ngày.',
+          'Và trong tất cả những điều khiến em hạnh phúc, anh mong năm nào cũng có tên anh.',
         ],
         sign:'Anh của em',
       },
-      promiseTitle:'Năm thứ hai, mình hứa nhé',
-      promises:['Cùng đi du lịch một nơi thật xa ✈️','Học nấu một món mới cùng nhau 🍳','Chụp thật nhiều ảnh photobooth 📸','Cùng ngắm bình minh trên biển 🌅','Giận nhau không quá một ngày 🤙'],
     },
   ],
   // Lời nhắn ẩn: id dùng để lưu đã tìm hay chưa (đừng đổi), where chỉ để ghi nhớ chỗ giấu
@@ -1125,7 +1117,7 @@ const INIT={
     if(done) cnt.textContent=N;
   },
 
-  /* Chương 6: đếm ngày, thư kỷ niệm, đóng dấu lời hứa */
+  /* Chương 6: đếm ngày, thư kỷ niệm */
   6(sec,done){
     const ch=CH[5], L=ch.letter, body=$('.ch-body',sec);
     $('.ch-head',sec).insertAdjacentHTML('beforeend','<button class="pink-star" type="button" aria-label="Một ngôi sao nhỏ">✦</button>');
@@ -1133,9 +1125,7 @@ const INIT={
     body.innerHTML=`<div class="counter card"><p class="counter-t">Chúng mình đã bên nhau</p>
         <div class="counter-row">${[['d','ngày'],['h','giờ'],['m','phút'],['s','giây']].map(([k,t])=>`<div><b data-k="${k}">0</b><span>${t}</span></div>`).join('')}</div>
         <p class="counter-since">kể từ ${fmtDate(START)}</p></div>
-      <article class="letter card"><p class="letter-to">${esc(L.to)}</p>${L.body.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="letter-sign">— ${esc(L.sign)}</p></article>
-      <div class="promises card"><h3>${esc(ch.promiseTitle)}</h3><p class="game-tip">Chạm vào từng điều để đóng dấu lời hứa nhé</p>
-        <ul>${ch.promises.map(p=>`<li><button class="promise" type="button"><span>${esc(p)}</span><i class="stamp">Hứa ♥</i></button></li>`).join('')}</ul></div>`;
+      <article class="letter card"><p class="letter-to">${esc(L.to)}</p>${L.body.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="letter-sign">— ${esc(L.sign)}</p></article>`;
     const el=k=>$(`[data-k="${k}"]`,body);
     const tick=()=>{
       const ms=Math.max(0,Date.now()-START.getTime());
@@ -1143,15 +1133,8 @@ const INIT={
       el('m').textContent=Math.floor(ms/6e4)%60; el('s').textContent=Math.floor(ms/1e3)%60;
     };
     tick(); setInterval(tick,1000);
-    const ps=$$('.promise',body);
-    ps.forEach(b=>{
-      if(done){ b.classList.add('on'); return; }
-      b.addEventListener('click',()=>{
-        if(b.classList.contains('on')) return;
-        b.classList.add('on'); burstFrom($('.stamp',b),['✨','💛'],6);
-        if(ps.every(x=>x.classList.contains('on'))) setTimeout(()=>gateReady(6),900);
-      });
-    });
+    // đọc tới cuối thư thì mở màn kết
+    if(!done) onceVisible($('.letter-sign',body),()=>setTimeout(()=>gateReady(6),1200));
   },
 
   /* Màn kết: cây đã kết quả */
