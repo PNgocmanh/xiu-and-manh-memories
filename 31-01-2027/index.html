@@ -557,6 +557,7 @@
 const CONTENT={
   you:'Quyên', me:'Mạnh',   // tên dùng trong các trò chơi (tên ở intro, đầu trang, chân trang nằm trong HTML)
   start:[2026,1,31],   // ngày chính thức yêu nhau (năm, tháng, ngày)
+  introMusic:{src:'music/0-intro.mp3', name:''},   // nhạc màn cây ở đầu, phát tới khi kéo xuống chương 1; name:'' = không hiện tên bài
   chapters:[
     { // 1
       title:'Biết nhau', time:'Bình minh', icon:'🌅', date:'21.10.2025',
@@ -1166,12 +1167,13 @@ function setTone(n){
   clearTimeout(skyTimer); skyTimer=setTimeout(()=>layers.forEach(l=>{ if(l!==L) l.classList.remove('on'); }),1700);
   document.body.dataset.tone=n; document.body.style.backgroundColor=TONES[n];
   if(introDone) $('meta[name="theme-color"]').setAttribute('content',TONES[n]);
-  Ambient.mode(n); Music.to(n);
+  Ambient.mode(n);
 }
 function watchTones(){
   const io=new IntersectionObserver(es=>es.forEach(e=>{
     if(!e.isIntersecting||e.target.classList.contains('locked')) return;
     setTone(+e.target.dataset.tone);
+    Music.to(e.target.id==='hero'?0:+e.target.dataset.tone);
     if(e.target.dataset.ch){ activeCh=+e.target.dataset.ch; armHint(activeCh); }
   }),{rootMargin:'-50% 0px -50% 0px'});
   $$('#hero,.chapter').forEach(s=>io.observe(s));
@@ -1312,49 +1314,54 @@ const Ambient=(()=>{
 /* ---------- NHẠC THEO CHƯƠNG ---------- */
 const Music=(()=>{
   const a=$('#audio'), btn=$('#musicBtn'), lab=$('#trackToast');
-  const list=CH.map(c=>c.music||{}), missing={};
-  let on=true, started=false, cur=0, want=1, good=0, shown=0, fr=0;
+  // bài số 0 là nhạc intro, 1..6 là nhạc các chương; -1 = chưa có bài nào
+  const list=[CONTENT.introMusic||{},...CH.map(c=>c.music||{})], missing={};
+  let on=true, started=false, cur=-1, want=0, good=-1, shown=-1, fr=0;
   a.loop=true;
-  const ok=n=>n>=1&&n<=list.length&&!!list[n-1].src&&!missing[n];
+  const ok=n=>n>=0&&n<list.length&&!!list[n].src&&!missing[n];
   // iOS bỏ qua volume nên ở đó nhạc sẽ chuyển thẳng, không mờ dần
   function fade(to,ms,cb){
     cancelAnimationFrame(fr);
     const from=a.volume, t0=performance.now();
-    const f=now=>{ const k=Math.min(1,(now-t0)/ms); a.volume=from+(to-from)*k; if(k<1) fr=requestAnimationFrame(f); else if(cb) cb(); };
+    const f=now=>{ const k=clamp((now-t0)/ms,0,1); a.volume=from+(to-from)*k; if(k<1) fr=requestAnimationFrame(f); else if(cb) cb(); };
     fr=requestAnimationFrame(f);
   }
   function playN(n){
-    cur=n; a.src=list[n-1].src; a.volume=0;
-    const p=a.play(); if(p&&p.catch) p.catch(()=>{});
+    cur=n; a.src=list[n].src; a.volume=0;
+    const p=a.play()||Promise.resolve(); p.catch(()=>{});
     fade(1,1400);
+    return p;
   }
   function showName(){
-    const m=list[cur-1]; if(!m||!m.name||shown===cur) return; shown=cur;
+    const m=list[cur]; if(!m||!m.name||shown===cur) return; shown=cur;
     lab.textContent='♪ '+m.name; lab.classList.add('show');
     clearTimeout(lab._h); lab._h=setTimeout(()=>lab.classList.remove('show'),3200);
   }
   a.addEventListener('playing',()=>{ good=cur; btn.classList.add('playing'); showName(); });
   a.addEventListener('pause',()=>btn.classList.remove('playing'));
   a.addEventListener('error',()=>{
-    if(!cur) return;
+    if(cur<0) return;
     missing[cur]=true; btn.classList.remove('playing');
-    const back=good&&good!==cur&&ok(good)?good:0; cur=0;
-    if(back&&on) playN(back);
+    const back=good!==cur&&ok(good)?good:-1; cur=-1;
+    if(back>=0&&on) playN(back);
   });
   btn.addEventListener('click',()=>{
     if(started) on=!on; else { started=true; on=true; }
     btn.classList.toggle('off',!on);
     if(!on){ fade(0,450,()=>a.pause()); return; }
-    const n=ok(want)?want:ok(good)?good:0;
-    if(!n){ toast('Nhạc đang được chuẩn bị 🎶'); return; }
+    const n=ok(want)?want:ok(good)?good:-1;
+    if(n<0){ toast('Nhạc đang được chuẩn bị 🎶'); return; }
     if(n===cur&&a.src){ a.play().catch(()=>{}); fade(1,800); } else playN(n);
   });
   return {
-    // gọi ngay trong lúc chạm hạt mầm để trình duyệt cho phép phát nhạc
-    start(n){ started=true; want=n; if(ok(n)) playN(n); },
+    // thử phát ngay khi mở trang; trình duyệt chặn thì chờ lần chạm đầu tiên (start)
+    auto(n){ want=n; if(!started&&ok(n)) playN(n).then(()=>{ started=true; },()=>{}); },
+    // gọi ngay trong lúc chạm màn hình để trình duyệt cho phép phát nhạc
+    start(n){ started=true; want=n; if(ok(n)&&!(n===cur&&!a.paused)) playN(n); },
     to(n){
       want=n;
-      if(!started||!on||n===cur||!ok(n)) return;
+      if(!started||!on||!ok(n)) return;
+      if(n===cur){ if(!a.paused) fade(1,400); return; }   // quay lại bài cũ khi đang mờ dần
       if(a.src&&!a.paused) fade(0,700,()=>{ if(want===n) playN(n); }); else playN(n);
     },
   };
@@ -1566,7 +1573,6 @@ function startIntro(){
 
   function drop(){
     state='fall'; el.classList.add('tapped'); hint.classList.remove('show');
-    Music.start(1);
     if(reduceMotion){ finishIntro(); return; }
     const t=clock();
     seed.stage='fall'; seed.vy=-tree.k*.9; seed.vx=(Math.random()-.5)*20;
@@ -1576,7 +1582,9 @@ function startIntro(){
       Object.assign(h,{f:t+.15+d*.35+Math.random()*.6,fx:h.x,fy:h.y,frot:h.rot,vy:0,vt:rand(70,180)*(H/800),amp:rand(20,50),vr:rand(-1.5,1.5)});
     }
   }
+  Music.auto(0);
   el.addEventListener('click',e=>{
+    Music.start(0);
     if(state==='grow'){ tOff+=Math.max(0,tree.tIdle-clock()); return; } // chạm để cây lớn nhanh
     if(state!=='idle') return;
     if(Math.hypot(e.clientX-seed.x,e.clientY-seed.y)<Math.max(46,tree.k*.24)) drop();
