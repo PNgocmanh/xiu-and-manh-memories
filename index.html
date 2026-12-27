@@ -271,6 +271,15 @@
       window.location.href=s.href;
     },650);
   }
+  // Bấm "quay lại": Safari khôi phục trang y nguyên lúc rời đi, lớp chớp sáng vẫn che kín nền
+  // và không bấm được sao nữa, nên phải dọn lại
+  addEventListener('pageshow',e=>{
+    if(!e.persisted) return;
+    if(renderer.getContext().isContextLost()){ location.reload(); return; }
+    entered=false; up(); moved=0;
+    flash.style.opacity='0';
+    document.getElementById('warp').style.opacity='0';
+  });
 
   // Render loop
   const clock = new THREE.Clock();

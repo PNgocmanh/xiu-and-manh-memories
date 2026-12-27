@@ -1197,6 +1197,8 @@ document.getElementById('backIntro').addEventListener('click',()=>{
   document.body.style.opacity='0';
   setTimeout(()=>{ window.location.href='../index.html'; },480);
 });
+// Safari khôi phục trang y nguyên khi bấm quay lại: hiện lại phần đã làm mờ
+window.addEventListener('pageshow',e=>{ if(e.persisted) document.body.style.opacity=''; });
 
 /* ---------- KHỞI ĐỘNG TRANG CHÍNH ---------- */
 window.addEventListener('DOMContentLoaded',()=>{
