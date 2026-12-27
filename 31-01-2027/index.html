@@ -56,7 +56,7 @@
     transition:opacity 1.2s ease;}
   #intro.out{opacity:0;pointer-events:none;}
   #treeCanvas{display:block;width:100%;height:100%;}
-  .intro-top{position:absolute;top:calc(env(safe-area-inset-top) + 7%);left:0;right:0;padding:0 20px;
+  .intro-top{position:absolute;top:calc(env(safe-area-inset-top) + max(7%,72px));left:0;right:0;padding:0 20px;
     text-align:center;pointer-events:none;color:#dbe7ff;transition:opacity .8s ease;
     animation:introIn 1.6s ease both;}
   .intro-names{font-family:'Dancing Script',cursive;font-weight:700;font-size:clamp(34px,9vw,52px);
@@ -152,6 +152,11 @@
   .t4 .ch-head h2{text-shadow:0 4px 24px rgba(120,10,40,.35);}
   .ch-date{font-family:'Dancing Script',cursive;font-weight:700;font-size:clamp(23px,6vw,30px);color:var(--accent);}
   .t4 .ch-date{color:#ffe6a8;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  .untyped{visibility:hidden;}
+  .caret{position:relative;}   /* con trỏ nằm ngoài dòng chữ để không làm từ bị ngắt đôi */
+  .caret::after{content:"";position:absolute;left:1px;bottom:0;width:2px;height:1.1em;background:currentColor;animation:caret 1s steps(1) infinite;}
+  @keyframes caret{50%{opacity:0}}
   .ch-story{max-width:520px;margin:14px auto 28px;text-align:center;line-height:1.8;font-size:15.5px;font-weight:500;}
   .card{background:var(--card);color:var(--ink);border-radius:24px;padding:20px;border:1px solid var(--card-line);
     box-shadow:0 18px 50px var(--shadow);}
@@ -431,6 +436,15 @@
   .music-btn.playing span{display:inline-block;animation:beat 1.2s ease-in-out infinite;}
   .music-btn.off::after{content:"";position:absolute;width:24px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg);}
   body[data-tone="4"] .music-btn,body[data-tone="6"] .music-btn{color:#f3ead6;background:rgba(10,16,40,.5);border-color:rgba(255,255,255,.25);}
+  .home-btn{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:14px;z-index:60;height:44px;min-width:44px;padding:0 11px;border-radius:22px;
+    display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;text-decoration:none;color:var(--ink);
+    background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:background .6s ease,color .6s ease;}
+  .home-btn b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;max-width:0;opacity:0;transition:max-width .5s ease,opacity .4s ease,margin .5s ease;}
+  /* ở intro và đầu trang hiện cả chữ, xuống các chương thì thu lại còn biểu tượng */
+  body.intro-on .home-btn{z-index:110;}
+  body.intro-on .home-btn b,body.at-top .home-btn b{max-width:120px;opacity:1;margin-left:7px;}
+  body.intro-on .home-btn,body[data-tone="4"] .home-btn,body[data-tone="6"] .home-btn{color:#f3ead6;background:rgba(10,16,40,.5);border-color:rgba(255,255,255,.25);}
   .track-toast{position:fixed;top:calc(env(safe-area-inset-top) + 22px);right:66px;z-index:50;max-width:60vw;padding:6px 12px;
     border-radius:14px;font-size:12.5px;font-weight:600;color:#fff;background:rgba(20,20,40,.55);white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;opacity:0;transform:translateX(8px);transition:opacity .4s ease,transform .4s ease;pointer-events:none;}
@@ -514,6 +528,7 @@
   </div>
 </main>
 
+<a class="home-btn" href="../index.html" aria-label="Quay lại vũ trụ"><span aria-hidden="true">🪐</span><b>Về vũ trụ</b></a>
 <button class="music-btn" id="musicBtn" type="button" aria-label="Bật/tắt nhạc"><span>♪</span></button>
 <div class="track-toast" id="trackToast"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -551,13 +566,14 @@
    ✏️ NỘI DUNG — toàn bộ chữ, ảnh, nhạc của các chương nằm ở đây.
    Đây là nội dung MẪU, thay bằng nội dung thật khi có.
    - Ảnh: để '' (hoặc img:'') sẽ hiện khung ảnh mẫu; có ảnh thì ghi 'images/ten-anh.jpg'
-   - Nhạc: đặt file mp3 vào thư mục music/ đúng tên bên dưới
+   - Nhạc: đặt file mp3 vào thư mục music/ đúng tên bên dưới; fadeIn = số mili giây lớn dần khi vào bài (mặc định 1400).
+     iPhone bỏ qua fadeIn, nên đoạn lớn dần 3 giây của nhạc intro và chương 6 nằm sẵn trong file mp3
    - Câu hỏi bí mật: answers là các đáp án được chấp nhận (không phân biệt hoa thường, có dấu hay không)
    ===================================================================== */
 const CONTENT={
   you:'Quyên', me:'Mạnh',   // tên dùng trong các trò chơi (tên ở intro, đầu trang, chân trang nằm trong HTML)
   start:[2026,1,31],   // ngày chính thức yêu nhau (năm, tháng, ngày)
-  introMusic:{src:'music/0-intro.mp3', name:''},   // nhạc màn cây ở đầu, phát tới khi kéo xuống chương 1; name:'' = không hiện tên bài
+  introMusic:{src:'music/0-intro.mp3', name:'', fadeIn:200},   // nhạc màn cây ở đầu, phát tới khi kéo xuống chương 1; name:'' = không hiện tên bài
   chapters:[
     { // 1
       title:'Biết nhau', time:'Bình minh', icon:'🌅', date:'21.10.2025',
@@ -630,7 +646,7 @@ const CONTENT={
     { // 5
       title:'Đồng hành', time:'Chạng vạng', icon:'🌆', date:'01.2026 — 12.2026',
       story:'Rồi những ngày cùng nhau bắt đầu. Mười hai tháng và hàng vạn khoảnh khắc anh muốn giữ mãi.',
-      music:{src:'music/5-dong-hanh.mp3', name:'Bài hát chương 5'},
+      music:{src:'music/5-dong-hanh.mp3', name:'Bài hát chương 5', fadeIn:200},
       hint:'Trái tim nhỏ đang trốn trong từng tấm ảnh, nhìn kỹ nha 🔍',
       stats:[{n:'12',t:'tháng'},{n:'52',t:'tuần'},{n:'365',t:'ngày'},{n:'∞',t:'nụ cười'}],   // chạm ∞ mở một lời nhắn ẩn
       goldHeart:{month:8,x:72,y:58},   // trái tim vàng thứ 13 (lời nhắn ẩn): tháng thứ mấy (tính từ 0) và vị trí trên ảnh (%)
@@ -691,7 +707,7 @@ const CONTENT={
     { // 6
       title:'Hiện tại', time:'Đêm sao', icon:'🌙', date:'31.01.2027',
       story:'Sau một năm, cái cây nhỏ ngày nào đã lớn thật rồi. Cảm ơn em vì đã ở đây, cùng anh.',
-      music:{src:'music/6-hien-tai.mp3', name:'Bài hát chương 6'},
+      music:{src:'music/6-hien-tai.mp3', name:'Bài hát chương 6', fadeIn:200},
       hint:'Đọc hết lá thư anh viết cho em nhé 💌',
       letter:{
         to:'Gửi em bé của anh,',
@@ -755,6 +771,22 @@ function burstFrom(el,chars,n){ const r=el.getBoundingClientRect(); burst(r.left
 function onceVisible(el,fn,threshold=.35){
   const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); fn(); } },{threshold});
   io.observe(el);
+}
+// gõ từng chữ khi đoạn văn hiện ra; phần chưa gõ vẫn giữ chỗ để trang không bị xê dịch
+function typeText(el,speed=55){
+  if(reduceMotion) return;
+  const text=el.textContent.normalize('NFC'), chars=[...text];
+  el.innerHTML='<span class="sr-only"></span><span aria-hidden="true"><span></span><i class="caret"></i><span class="untyped"></span></span>';
+  el.firstChild.textContent=text;
+  const [shown,caret,rest]=el.lastChild.children; rest.textContent=text;
+  onceVisible(el,async()=>{
+    await wait(500);
+    for(let i=1;i<=chars.length;i++){
+      shown.textContent=chars.slice(0,i).join(''); rest.textContent=chars.slice(i).join('');
+      const c=chars[i-1]; await wait(/[.!?…]/.test(c)?480:c===','?260:speed);
+    }
+    await wait(1500); caret.remove();
+  },.6);
 }
 // ruột khung ảnh: ảnh thật, hoặc ảnh mẫu khi chưa có file
 const phInner=(src,alt='',label='Ảnh sẽ được thêm')=>src?`<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`:`📷<small>${esc(label)}</small>`;
@@ -947,18 +979,20 @@ const INIT={
       if(time){ const s=document.createElement('span'); s.className='chat-time'; s.textContent=time; chat.appendChild(s); }
       const b=document.createElement('div'); b.className='bubble '+side(from); b.textContent=text; chat.appendChild(b);
     };
-    const typing=async from=>{
+    // tin càng dài thì “đang nhập…” càng lâu
+    const typing=async (from,text)=>{
+      const ms=clamp(3500+text.length*16,3800,5800);
       const b=document.createElement('div'); b.className='bubble typing '+side(from); b.innerHTML='<i></i><i></i><i></i>';
-      chat.appendChild(b); await wait(reduceMotion?200:rand(850,1300)); b.remove();
+      chat.appendChild(b); await wait(reduceMotion?200:ms); b.remove();
     };
     if(done){ c.messages.forEach(m=>add(m.from,m.text,m.time)); add('you',store.r1||c.replies[0]); add('me',c.after); return; }
     onceVisible($('.phone',body),async()=>{
-      for(const m of c.messages){ await typing(m.from); add(m.from,m.text,m.time); await wait(350); }
+      for(const m of c.messages){ await typing(m.from,m.text); add(m.from,m.text,m.time); await wait(reduceMotion?350:1300); }
       c.replies.forEach(r=>{
         const b=document.createElement('button'); b.type='button'; b.textContent=r;
         b.addEventListener('click',async()=>{
           rep.innerHTML=''; add('you',r); store.r1=r; persist();
-          await typing('me'); add('me',c.after); burstFrom(chat,['💬','✨','💕'],8);
+          await wait(reduceMotion?0:700); await typing('me',c.after); add('me',c.after); burstFrom(chat,['💬','✨','💕'],8);
           setTimeout(()=>gateReady(1),600);
         });
         rep.appendChild(b);
@@ -976,6 +1010,7 @@ const INIT={
         <div class="who who-me mover" style="left:16%;top:78%" tabindex="0" role="button" aria-label="Kéo ${esc(me)} đến ${esc(ch.place)}">${esc(me.charAt(0))}<i class="ride" aria-hidden="true">${ch.ride}</i></div>
       </div>
       <div class="secret-slot"></div>`;
+    typeText($('.ch-story',sec));
     const map=$('.map',body), mv=$('.mover',body);
     let met=false, drag=false;
     const meet=anim=>{
@@ -1174,6 +1209,7 @@ function watchTones(){
     if(!e.isIntersecting||e.target.classList.contains('locked')) return;
     setTone(+e.target.dataset.tone);
     Music.to(e.target.id==='hero'?0:+e.target.dataset.tone);
+    document.body.classList.toggle('at-top',e.target.id==='hero');
     if(e.target.dataset.ch){ activeCh=+e.target.dataset.ch; armHint(activeCh); }
   }),{rootMargin:'-50% 0px -50% 0px'});
   $$('#hero,.chapter').forEach(s=>io.observe(s));
@@ -1329,7 +1365,7 @@ const Music=(()=>{
   function playN(n){
     cur=n; a.src=list[n].src; a.volume=0;
     const p=a.play()||Promise.resolve(); p.catch(()=>{});
-    fade(1,1400);
+    fade(1,list[n].fadeIn??1400);
     return p;
   }
   function showName(){
