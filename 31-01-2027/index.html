@@ -201,6 +201,8 @@
   .secret-form button{padding:0 18px;border:none;border-radius:16px;font-weight:700;color:#fff;font-size:15px;
     background:linear-gradient(135deg,var(--accent),var(--accent-2));}
   .secret-msg{font-size:13.5px;margin-top:10px;min-height:20px;font-weight:600;}
+  .secret-ans{display:none;font-family:'Dancing Script',cursive;font-weight:700;font-size:30px;line-height:1.3;color:var(--accent);}
+  .secret.solved .secret-ans{display:block;animation:keyIn .6s cubic-bezier(.2,1.4,.4,1) both;}
   .secret.solved .secret-form{display:none;}
   .secret.solved .secret-msg{color:#3c9a5f;font-size:15px;}
   .secret.shake{animation:shake .45s ease;}
@@ -568,7 +570,7 @@
    - Ảnh: để '' (hoặc img:'') sẽ hiện khung ảnh mẫu; có ảnh thì ghi 'images/ten-anh.jpg'
    - Nhạc: đặt file mp3 vào thư mục music/ đúng tên bên dưới; fadeIn = số mili giây lớn dần khi vào bài (mặc định 1400).
      iPhone bỏ qua fadeIn, nên đoạn lớn dần 3 giây của nhạc intro và chương 6 nằm sẵn trong file mp3
-   - Câu hỏi bí mật: answers là các đáp án được chấp nhận (không phân biệt hoa thường, có dấu hay không)
+   - Câu hỏi bí mật: answers là các đáp án được chấp nhận (không phân biệt hoa thường, có dấu hay không); show là đáp án hiện ra khi trả lời đúng
    ===================================================================== */
 const CONTENT={
   you:'Quyên', me:'Mạnh',   // tên dùng trong các trò chơi (tên ở intro, đầu trang, chân trang nằm trong HTML)
@@ -600,7 +602,7 @@ const CONTENT={
       music:{src:'music/2-gap-nhau.mp3', name:'Bài hát chương 2'},
       hint:'Giữ chấm M rồi kéo tới TTTM Go! 🛍️',
       place:'TTTM Go!', placeIcon:'🛍️', ride:'🛵',   // Mạnh chạy xe máy đến đón Quyên
-      question:{q:'Buổi gặp đầu tiên, tụi mình đã cùng nhau làm gì?', answers:['sinh tố'], hint:'Một món uống mát lạnh, xay từ trái cây 🍓🥭'},
+      question:{q:'Buổi gặp đầu tiên, tụi mình đã cùng nhau làm gì?', answers:['sinh tố'], show:'Uống sinh tố 🥤', hint:'Một món uống mát lạnh, xay từ trái cây 🍓🥭'},
     },
     { // 3
       title:'Tìm hiểu', time:'Chiều nắng', icon:'🌤️', date:'',   // date:'' = không hiện ngày
@@ -924,16 +926,17 @@ function armHint(n){
 function mountSecret(slot,q,onSolve,solved){
   slot.innerHTML=`<div class="secret card"><div class="secret-tag">🔐 Câu hỏi bí mật</div><p class="secret-q">${esc(q.q)}</p>
     <form class="secret-form" autocomplete="off"><input type="text" placeholder="Câu trả lời của em…" aria-label="Câu trả lời" enterkeyhint="done"><button type="submit">Mở 🔑</button></form>
-    <p class="secret-msg" aria-live="polite"></p></div>`;
+    <p class="secret-ans"></p><p class="secret-msg" aria-live="polite"></p></div>`;
   const box=slot.firstElementChild, input=$('input',box), msg=$('.secret-msg',box);
-  if(solved){ box.classList.add('solved'); msg.textContent='✓ Đúng rồi!'; return; }
+  const showAnswer=()=>{ box.classList.add('solved'); $('.secret-ans',box).textContent=q.show||q.answers[0]; };
+  if(solved){ showAnswer(); msg.textContent='✓ Đúng rồi!'; return; }
   let wrong=0;
   const idle=setTimeout(()=>{ if(!box.classList.contains('solved')&&!wrong) msg.textContent='Gợi ý: '+q.hint; },25000);
   $('form',box).addEventListener('submit',e=>{
     e.preventDefault();
     const v=norm(input.value); if(!v) return;
     if(q.answers.some(a=>{ const n=norm(a); return n&&v.includes(n); })){
-      clearTimeout(idle); box.classList.add('solved'); msg.textContent='✓ Đúng rồi! Giỏi quá 💕'; input.blur();
+      clearTimeout(idle); showAnswer(); msg.textContent='✓ Đúng rồi! Giỏi quá 💕'; input.blur();
       burstFrom(box,['🔓','✨','💕'],10); onSolve&&onSolve();
       return;
     }
