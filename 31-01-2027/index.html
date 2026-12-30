@@ -29,13 +29,19 @@
 
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{background:var(--night-1);}
-  body{font-family:'Quicksand',sans-serif;color:#33405e;overflow-x:hidden;overscroll-behavior-y:none;
+  body{position:relative;display:flow-root;font-family:'Quicksand',sans-serif;color:#33405e;overflow-x:hidden;overscroll-behavior-y:none;
     -webkit-tap-highlight-color:transparent;transition:background-color 1.6s ease;}
-  body.intro-on{overflow:hidden;height:100%;}
+  body.intro-on{overflow:hidden;height:100%;background-color:#04070f!important;}
+  body.intro-on #main{visibility:hidden;}
   button{font-family:inherit;cursor:pointer;}
 
   /* ---------- BẦU TRỜI THEO CHƯƠNG ---------- */
-  #sky{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  /* Safari trên iPhone cắt lớp position:fixed ở mép trên thanh địa chỉ, để lộ một dải màu phía dưới.
+     Nên bầu trời dùng sticky (nằm trong trang, đứng yên khi cuộn) và cao hơn màn hình một chút để phủ hết dải đó */
+  #sky{position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity 1.2s ease;}
+  body.intro-on #sky{opacity:0;}
+  .sky-view{position:sticky;top:0;height:calc(100vh + 100px);height:calc(100lvh + 100px);overflow:hidden;}
+  .sky-layers{position:absolute;inset:0;z-index:0;}
   #sky i{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;}
   #sky i.on{opacity:1;}
   #sky .s1{background:linear-gradient(180deg,#9fbfe9 0%,#c9d3f0 32%,#f6d3e1 66%,#ffe6d6 100%);}
@@ -47,7 +53,7 @@
   #sky .s5{background:linear-gradient(180deg,#a48fe0 0%,#bba6ec 36%,#dcc8f5 72%,#f3e3f3 100%);}
   #sky .s6{background:radial-gradient(ellipse at 50% 110%,#2a2f6e 0%,transparent 60%),
     linear-gradient(180deg,#060b22 0%,#0e1740 55%,#1b2257 100%);}
-  #ambient{position:fixed;inset:0;z-index:1;pointer-events:none;width:100%;height:100%;}
+  #ambient{position:absolute;inset:0;z-index:1;pointer-events:none;width:100%;height:100%;}
   #main{position:relative;z-index:2;}
 
   /* ---------- INTRO ---------- */
@@ -478,8 +484,10 @@
 </head>
 <body class="intro-on">
 
-<div id="sky" aria-hidden="true"><i class="s1 on"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i></div>
-<canvas id="ambient" aria-hidden="true"></canvas>
+<div id="sky" aria-hidden="true"><div class="sky-view">
+  <div class="sky-layers"><i class="s1 on"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><i class="s6"></i></div>
+  <canvas id="ambient"></canvas>
+</div></div>
 
 <!-- ================= INTRO ================= -->
 <div id="intro">
@@ -1281,7 +1289,7 @@ const Ambient=(()=>{
   // 1 bụi sáng bay lên · 2 bụi nắng · 3 cánh hoa · 4 tim bay lên · 5 đom đóm · 6 sao
   const CFG={1:{max:20,rate:4},2:{max:24,rate:5},3:{max:16,rate:3},4:{max:14,rate:3},5:{max:20,rate:6},6:{max:80,rate:80}};
   let W=0,H=0,dpr=1,cur=0,parts=[],raf=0,last=0,running=false,acc=0,shoot=null,nextShoot=0;
-  function size(){ W=innerWidth; H=innerHeight; dpr=Math.min(devicePixelRatio||1,2); cv.width=W*dpr; cv.height=H*dpr; }
+  function size(){ W=cv.clientWidth; H=cv.clientHeight; dpr=Math.min(devicePixelRatio||1,2); cv.width=W*dpr; cv.height=H*dpr; }
   function spawn(){
     const R=Math.random;
     switch(cur){
