@@ -1352,7 +1352,8 @@ const Ambient=(()=>{
 
 /* ---------- NHẠC THEO CHƯƠNG ---------- */
 const Music=(()=>{
-  const a=$('#audio'), btn=$('#musicBtn'), lab=$('#trackToast');
+  // vào từ trang vũ trụ thì dùng tiếp trình phát đã chạy từ lúc chạm hành tinh (iPhone không cho tự phát ở trang mới)
+  const shared=window.sharedAudio, a=shared||$('#audio'), btn=$('#musicBtn'), lab=$('#trackToast');
   // bài số 0 là nhạc intro, 1..6 là nhạc các chương; -1 = chưa có bài nào
   const list=[CONTENT.introMusic||{},...CH.map(c=>c.music||{})], missing={};
   let on=true, started=false, cur=-1, want=0, good=-1, shown=-1, fr=0;
@@ -1394,7 +1395,15 @@ const Music=(()=>{
   });
   return {
     // thử phát ngay khi mở trang; trình duyệt chặn thì chờ lần chạm đầu tiên (start)
-    auto(n){ want=n; if(!started&&ok(n)) playN(n).then(()=>{ started=true; },()=>{}); },
+    auto(n){
+      want=n;
+      if(shared&&!shared.paused&&ok(n)){   // nhạc intro đang phát sẵn
+        started=true; cur=n;
+        if(shared.readyState>2){ good=n; btn.classList.add('playing'); showName(); }
+        return;
+      }
+      if(!started&&ok(n)) playN(n).then(()=>{ started=true; },()=>{});
+    },
     // gọi ngay trong lúc chạm màn hình để trình duyệt cho phép phát nhạc
     start(n){ started=true; want=n; if(ok(n)&&!(n===cur&&!a.paused)) playN(n); },
     to(n){

@@ -183,20 +183,20 @@
   });
 
   // CÁC NGÔI SAO ĐẶC BIỆT = nút vào trang (đặt lệch hướng để phải xoay tìm)
-  // [vị trí, màu lõi, màu hào quang, màu hào quang ngoài, nhãn, màu nhãn (r,g,b), trang, màu chuyển cảnh]
+  // [vị trí, màu lõi, màu hào quang, màu hào quang ngoài, nhãn, màu nhãn (r,g,b), trang, màu chuyển cảnh, nhạc phát ngay khi chạm (nếu có)]
   const specialDefs = [
     // sinh nhật: phía sau-phải-dưới
     [[180,-60,260], 0xfff0f6, 0xff9ec4, 0xff5c8a, '💖 16-08-2026', '255,92,138', '16-08-2026/index.html',
       'radial-gradient(circle at 50% 50%, #ffd9e6 0%, #ff9dbd 40%, transparent 72%)'],
     // kỷ niệm 1 năm: phía sau-trái-trên, vàng như hạt mầm
     [[-190,60,250], 0xfff6d8, 0xffd27a, 0xffb347, '💛 31-01-2027', '255,176,64', '31-01-2027/index.html',
-      'radial-gradient(circle at 50% 50%, #fff1d6 0%, #ffcf8a 40%, transparent 72%)'],
+      'radial-gradient(circle at 50% 50%, #fff1d6 0%, #ffcf8a 40%, transparent 72%)', '31-01-2027/music/0-intro.mp3'],
     // Đà Lạt: bên phải-dưới, xanh thông pha tím sương
     // (TẠM ẨN - muốn hiện lại thì bỏ dấu // ở 2 dòng dưới)
     // [[260,-90,-40], 0xeafff4, 0x7fd1ae, 0x9b8cff, '🌲 Đà Lạt 12-2026', '74,160,130', '12-2026-da-lat/index.html',
     //   'radial-gradient(circle at 50% 50%, #eaf6f0 0%, #9fd3bd 40%, transparent 72%)'],
   ];
-  const specials = specialDefs.map(([pos,coreColor,haloColor,halo2Color,text,rgb,href,warpBg],i)=>{
+  const specials = specialDefs.map(([pos,coreColor,haloColor,halo2Color,text,rgb,href,warpBg,music],i)=>{
     const group = new THREE.Group();
     const core = new THREE.Mesh(
       new THREE.SphereGeometry(14,32,32),
@@ -226,7 +226,7 @@
       boxShadow:`0 0 30px rgba(${rgb},.6)`, zIndex:5
     });
     introEl.appendChild(label);
-    return {group, meshes:[core,halo,halo2], label, href, warpBg, phase:i*1.3};
+    return {group, meshes:[core,halo,halo2], label, href, warpBg, music, phase:i*1.3};
   });
 
   // Điều khiển xoay (drag + touch)
@@ -261,13 +261,33 @@
     if(e.changedTouches.length) tryEnter(e.changedTouches[0].clientX,e.changedTouches[0].clientY);
   });
 
-  let entered=false;
+  let entered=false, left=false, song=null;
+  // iPhone chỉ cho phát nhạc ngay trong cú chạm, và quyền đó mất khi chuyển sang trang khác.
+  // Nên với trang có nhạc: phát nhạc luôn lúc chạm, rồi nạp trang mới vào chính trang này để nhạc không bị ngắt.
+  function openWithMusic(s){
+    song = window.sharedAudio = new Audio(s.music);
+    song.loop = true;
+    song.play().catch(()=>{});
+    const page = fetch(s.href).then(r=>{ if(!r.ok) throw 0; return r.text(); });
+    page.catch(()=>{});
+    setTimeout(()=>{
+      page.then(html=>{
+        history.pushState(null,'',s.href);
+        left = true;
+        renderer.forceContextLoss();
+        document.open(); document.write(html); document.close();
+        // bấm "quay lại" thì mở lại trang vũ trụ
+        addEventListener('popstate',()=>location.reload());
+      }).catch(()=>{ if(!left) location.href=s.href; });   // không nạp được thì chuyển trang như thường
+    },650);
+  }
   function enterMain(s){
     if(entered)return; entered=true;
     const warp = document.getElementById('warp');
     warp.style.background = s.warpBg;
     warp.style.opacity='1';
     flash.style.opacity='1';
+    if(s.music){ openWithMusic(s); return; }
     setTimeout(()=>{
       window.location.href=s.href;
     },650);
@@ -278,6 +298,7 @@
     if(!e.persisted) return;
     if(renderer.getContext().isContextLost()){ location.reload(); return; }
     entered=false; up(); moved=0;
+    if(song) song.pause();
     flash.style.opacity='0';
     document.getElementById('warp').style.opacity='0';
   });
@@ -285,6 +306,7 @@
   // Render loop
   const clock = new THREE.Clock();
   function animate(){
+    if(left) return;
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
     if(!dragging){ targetY += 0.0004; } // tự trôi nhẹ
